@@ -31,6 +31,13 @@ final class NameAllArgumentsRectorTest extends AbstractRectorTestCase
         $this->doTestFile($fixture);
     }
 
+    public function test_a_call_to_a_built_in_function_that_only_a_polyfill_provides_is_left_alone(): void
+    {
+        require_once __DIR__ . '/Polyfill/yaz_ccl_conf.php';
+
+        $this->doTestFile(__DIR__ . '/Polyfill/a_polyfilled_function_is_left_alone.php.inc');
+    }
+
     public function test_the_rules_code_samples_show_what_it_does(): void
     {
         $codeSamples = $this->make(NameAllArgumentsRector::class)->getRuleDefinition()->getCodeSamples();

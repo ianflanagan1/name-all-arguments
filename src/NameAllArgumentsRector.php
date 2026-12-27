@@ -28,6 +28,8 @@ use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\Contract\DocumentedRuleInterface;
 use Rector\RuleDoc\RuleDefinition;
+use ReflectionFunction;
+use ReflectionMethod;
 
 /**
  * Names every argument of a function call, method call, static call or `new` once any argument
@@ -35,8 +37,8 @@ use Rector\RuleDoc\RuleDefinition;
  * in parameter order. ArgumentNamer makes that decision; this rule only reads and writes the AST.
  *
  * Leaves a call alone when its target can't be resolved, doesn't accept named arguments
- * (@no-named-arguments), or has an argument that can't be named: a spread, or one falling into
- * a variadic parameter.
+ * (@no-named-arguments), is built in but missing from the PHP running Rector, or has an argument
+ * that can't be named: a spread, or one falling into a variadic parameter.
  */
 final class NameAllArgumentsRector extends AbstractRector implements DocumentedRuleInterface
 {
@@ -100,16 +102,16 @@ final class NameAllArgumentsRector extends AbstractRector implements DocumentedR
             return null;
         }
 
+        $parameters = self::parameters($reflection, $node);
+        if ($parameters === null) {
+            return null;
+        }
+
         $args = [];
         $arguments = [];
         foreach ($node->getArgs() as $arg) {
             $args[] = $arg;
             $arguments[] = self::argument($arg);
-        }
-
-        $parameters = [];
-        foreach (ParametersAcceptorSelectorVariantsWrapper::select($reflection, $node, ScopeFetcher::fetch($node))->getParameters() as $parameter) {
-            $parameters[] = new Parameter(name: $parameter->getName(), isVariadic: $parameter->isVariadic());
         }
 
         $namedArguments = $this->argumentNamer->name(
@@ -139,6 +141,53 @@ final class NameAllArgumentsRector extends AbstractRector implements DocumentedR
         $node->args = $namedArgs;
 
         return $node;
+    }
+
+    /**
+     * The parameters under the names the target declares, or null when it's built in and the PHP
+     * running Rector doesn't have it. A built-in's names come from PHP itself, since PHPStan
+     * gives some of them names of its own, such as max($arg1, $arg2, ...$args).
+     *
+     * @return ?list<Parameter>
+     */
+    private static function parameters(
+        FunctionReflection|ExtendedMethodReflection $reflection,
+        FuncCall|MethodCall|StaticCall|New_ $node,
+    ): ?array {
+        $isBuiltIn = $reflection instanceof FunctionReflection
+            ? $reflection->isBuiltin()
+            : $reflection->getDeclaringClass()->isBuiltin();
+        $declaration = $isBuiltIn
+            ? self::builtInDeclaration($reflection)
+            : ParametersAcceptorSelectorVariantsWrapper::select($reflection, $node, ScopeFetcher::fetch($node));
+        if ($declaration === null) {
+            return null;
+        }
+
+        $parameters = [];
+        foreach ($declaration->getParameters() as $parameter) {
+            $parameters[] = new Parameter(name: $parameter->getName(), isVariadic: $parameter->isVariadic());
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * PHP's own reflection of a built-in function or method, or null when the PHP running Rector
+     * doesn't have it, or has only a polyfill, whose parameter names can differ from PHP's.
+     */
+    private static function builtInDeclaration(
+        FunctionReflection|ExtendedMethodReflection $reflection,
+    ): ReflectionFunction|ReflectionMethod|null {
+        $name = $reflection->getName();
+        if ($reflection instanceof FunctionReflection) {
+            $declaration = function_exists($name) ? new ReflectionFunction($name) : null;
+        } else {
+            $class = $reflection->getDeclaringClass()->getName();
+            $declaration = method_exists($class, $name) ? new ReflectionMethod($class, $name) : null;
+        }
+
+        return $declaration?->isInternal() === true ? $declaration : null;
     }
 
     private static function argument(Arg $arg): Argument

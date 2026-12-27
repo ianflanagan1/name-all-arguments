@@ -37,6 +37,7 @@ It leaves a call alone when:
 - no argument is named or a bare literal. A non-empty string, a constant, a class constant, a variable or any other expression doesn't count.
 - its target can't be resolved: a dynamic method name, a callable, a receiver of unknown type or a nullsafe call.
 - its target is marked `@no-named-arguments`, as PHPUnit's assertions are, or rejects named arguments at runtime (`session_set_save_handler`).
+- its target is a built-in function or method that the PHP running Rector doesn't have, such as one from an extension that isn't loaded, or has only as a polyfill. The names of a built-in's parameters come from PHP itself, since PHPStan's differ for some, so run Rector with the extensions your code uses.
 - an argument can't be named: a spread (`...$args`), one falling into a variadic parameter, or one beyond the parameters.
 
 Layout is left to your formatter. Reordering named arguments into parameter order changes the order they're evaluated in, as Rector's `SortCallLikeNamedArgsRector` does.
