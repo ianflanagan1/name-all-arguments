@@ -8,7 +8,7 @@
 /phpunit.xml export-ignore
 /pint.json export-ignore
 /.githooks export-ignore
-/.agent-worktrees.toml export-ignore
+/.config/agent-worktrees.toml export-ignore
 /.envrc export-ignore
 /CLAUDE.md export-ignore
 /devbox.d export-ignore
