@@ -42,14 +42,14 @@ tasks:
       - task: test:all
 
   fix:
-    desc: Format the PHP files with Pint, as pint.json configures it
+    desc: Format the PHP files with PHP-CS-Fixer, as .php-cs-fixer.php configures it
     cmds:
-      - vendor/bin/pint
+      - vendor/bin/php-cs-fixer fix --show-progress none
 
   fix:check:
-    desc: Fail where Pint would change a file; changes nothing
+    desc: Fail where PHP-CS-Fixer would change a file; changes nothing
     cmds:
-      - vendor/bin/pint --test
+      - vendor/bin/php-cs-fixer check --show-progress none --diff
 
   lint:
     desc: Run the project's own rules; there are none yet

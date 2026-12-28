@@ -12,8 +12,8 @@ Run each as `devbox run -- task <name>`:
 
 | Task | Runs |
 |---|---|
-| `fix` | `vendor/bin/pint` |
-| `fix:check` | `vendor/bin/pint --test` |
+| `fix` | `vendor/bin/php-cs-fixer fix --show-progress none`, with `.php-cs-fixer.php` |
+| `fix:check` | `vendor/bin/php-cs-fixer check --show-progress none --diff` |
 | `lint` | Nothing: the project has no rules of its own yet |
 | `analyze` | `vendor/bin/phpstan analyse --no-progress`, with `phpstan.neon` |
 | `test:unit` | `vendor/bin/phpunit` |
