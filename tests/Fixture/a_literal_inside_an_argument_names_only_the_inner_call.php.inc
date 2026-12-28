@@ -2,12 +2,12 @@
 
 namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
 
-function tsubu($a) {}
+function tsubu($a, $c) {}
 function kazu($a, $b) {}
 
 function run($b)
 {
-    kazu(tsubu(1), $b);
+    kazu(tsubu(1, $b), $b);
 }
 
 ?>
@@ -16,12 +16,12 @@ function run($b)
 
 namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
 
-function tsubu($a) {}
+function tsubu($a, $c) {}
 function kazu($a, $b) {}
 
 function run($b)
 {
-    kazu(tsubu(a: 1), $b);
+    kazu(tsubu(a: 1, c: $b), $b);
 }
 
 ?>

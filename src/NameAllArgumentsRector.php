@@ -32,9 +32,10 @@ use ReflectionFunction;
 use ReflectionMethod;
 
 /**
- * Names every argument of a function call, method call, static call or `new` once any argument
- * is already named or is a bare literal (true, false, null, a number, '' or []), and puts them
- * in parameter order. ArgumentNamer makes that decision; this rule only reads and writes the AST.
+ * Names every argument of a function call, method call, static call or `new`, or none, whatever the
+ * author wrote, and puts them in parameter order. ArgumentNamer decides which, from whether one is a
+ * bare literal (true, false, null, a number, '' or []) and whether the call is multi-line; this rule
+ * only reads and writes the AST.
  *
  * Leaves a call alone when its target can't be resolved, doesn't accept named arguments
  * (@no-named-arguments), is built in but missing from the PHP running Rector, or has an argument
@@ -57,7 +58,7 @@ final class NameAllArgumentsRector extends AbstractRector implements DocumentedR
     #[Override]
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Name every argument of a call when any argument is named or is a bare literal', [
+        return new RuleDefinition('Name every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call', [
             new CodeSample(
                 <<<'CODE_SAMPLE'
                     function save(array $values, bool $overwrite) {}
@@ -88,7 +89,7 @@ final class NameAllArgumentsRector extends AbstractRector implements DocumentedR
     #[Override]
     public function refactor(Node $node): ?Node
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isFirstClassCallable() || $node->getArgs() === []) {
             return null;
         }
 
@@ -114,33 +115,57 @@ final class NameAllArgumentsRector extends AbstractRector implements DocumentedR
             $arguments[] = self::argument($arg);
         }
 
-        $namedArguments = $this->argumentNamer->name(
+        $placedArguments = $this->argumentNamer->place(
             parameters: $parameters,
             arguments: $arguments,
+            isMultiLine: $this->isMultiLine($args),
         );
-        if ($namedArguments === null) {
+        if ($placedArguments === null) {
             return null;
         }
 
         $changed = false;
-        $namedArgs = [];
-        foreach ($namedArguments as $index => $namedArgument) {
-            $arg = $args[$namedArgument->position];
-            if ($arg->name?->toString() !== $namedArgument->name || $namedArgument->position !== $index) {
+        $placedArgs = [];
+        foreach ($placedArguments as $index => $placedArgument) {
+            $arg = $args[$placedArgument->position];
+            if ($arg->name?->toString() !== $placedArgument->name || $placedArgument->position !== $index) {
                 $changed = true;
+                $arg->name = $placedArgument->name === null ? null : new Identifier($placedArgument->name);
             }
 
-            $arg->name = new Identifier($namedArgument->name);
-            $namedArgs[] = $arg;
+            $placedArgs[] = $arg;
         }
 
         if (! $changed) {
             return null;
         }
 
-        $node->args = $namedArgs;
+        $node->args = $placedArgs;
 
         return $node;
+    }
+
+    /**
+     * Whether a line break comes between the call's opening bracket and its first argument, as a
+     * formatter that gives each argument a line of its own leaves it. False for a call that
+     * another rule has just written, which has no layout yet.
+     *
+     * @param non-empty-list<Arg> $args
+     */
+    private function isMultiLine(array $args): bool
+    {
+        $tokens = $this->getFile()->getOldTokens();
+        // The arguments may already have been reordered, so the first isn't always the first written
+        $position = min(array_map(static fn (Arg $arg): int => $arg->getStartTokenPos(), $args)) - 1;
+        while (isset($tokens[$position]) && $tokens[$position]->is([T_WHITESPACE, T_COMMENT, T_DOC_COMMENT])) {
+            if (str_contains($tokens[$position]->text, "\n")) {
+                return true;
+            }
+
+            $position--;
+        }
+
+        return false;
     }
 
     /**

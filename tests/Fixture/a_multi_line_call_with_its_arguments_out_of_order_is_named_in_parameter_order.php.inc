@@ -2,11 +2,15 @@
 
 namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
 
-function buri($a, $b, $c) {}
+function umeboshi($a, $b, $c) {}
 
 function run($a, $b, $c)
 {
-    buri($a, c: $c, b: $b);
+    umeboshi(
+        c: $c,
+        b: $b,
+        a: $a,
+    );
 }
 
 ?>
@@ -15,11 +19,15 @@ function run($a, $b, $c)
 
 namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
 
-function buri($a, $b, $c) {}
+function umeboshi($a, $b, $c) {}
 
 function run($a, $b, $c)
 {
-    buri(a: $a, b: $b, c: $c);
+    umeboshi(
+        a: $a,
+        b: $b,
+        c: $c,
+    );
 }
 
 ?>

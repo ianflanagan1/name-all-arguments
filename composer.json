@@ -1,6 +1,6 @@
 {
     "name": "ianflanagan1/rector-name-all-arguments",
-    "description": "A Rector rule that names every argument of a call when any argument is named or is a bare literal.",
+    "description": "A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call.",
     "type": "rector-extension",
     "license": "MIT",
     "keywords": ["rector", "rector-extension", "rector-rule", "refactoring"],

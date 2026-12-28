@@ -2,11 +2,13 @@
 
 namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
 
-function sake($a, $b) {}
+function ponzu($a, $b) {}
 
 function run($a, $b)
 {
-    sake($a, b: $b);
+    ponzu(a: $a, b: $b);
+    ponzu($a, b: $b);
+    ponzu(b: $b, a: $a);
 }
 
 ?>
@@ -15,11 +17,13 @@ function run($a, $b)
 
 namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
 
-function sake($a, $b) {}
+function ponzu($a, $b) {}
 
 function run($a, $b)
 {
-    sake(a: $a, b: $b);
+    ponzu($a, $b);
+    ponzu($a, $b);
+    ponzu($a, $b);
 }
 
 ?>

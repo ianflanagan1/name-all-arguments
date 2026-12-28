@@ -1,6 +1,6 @@
 # rector-name-all-arguments
 
-A Rector rule that names every argument of a call when any argument is named or is a bare literal.
+A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call.
 
 ## Installation
 
@@ -21,26 +21,43 @@ Requires PHP 8.3+ and Rector 2.8+.
 
 ## What it changes
 
-Once any argument of a function call, method call, static call or `new` is named or is a bare literal, it names every argument after its parameter and puts them in parameter order. A bare literal is `true`, `false`, `null`, an int or float (negative ones included), `''` or `[]`.
+It names all the arguments of a function call, method call, static call or `new`, or none, whatever names the author wrote, and puts them in parameter order. It names them when any of these holds:
+
+1. PHP needs the names, because the call leaves out a parameter before the last one it gives.
+2. It has two or more arguments and one is a bare literal: `true`, `false`, `null`, an int or float (negative ones included), `''` or `[]`.
+3. It has two or more arguments and is multi-line: a line break comes between its opening bracket and its first argument.
+
+Otherwise it removes the names. One argument alone is never named, however the call is laid out, unless PHP needs the name.
 
 ```php
-function save(array $values, bool $overwrite) {}
+function save(array $values, bool $overwrite, ?string $note = null) {}
 
 -save($values, true);
 +save(values: $values, overwrite: true);
+-save(values: $values, overwrite: $overwrite);
++save($values, $overwrite);
+ save(
+-    $values,
+-    $overwrite,
++    values: $values,
++    overwrite: $overwrite,
+ );
+-trim(string: $name);
++trim($name);
 ```
 
 Parameters left to their default stay omitted: `kaki($a, c: true)` becomes `kaki(a: $a, c: true)`.
 
-It leaves a call alone when:
+It leaves a call as it is when:
 
-- no argument is named or a bare literal. A non-empty string, a constant, a class constant, a variable or any other expression doesn't count.
 - its target can't be resolved: a dynamic method name, a callable, a receiver of unknown type or a nullsafe call.
 - its target is marked `@no-named-arguments`, as PHPUnit's assertions are, or rejects named arguments at runtime (`session_set_save_handler`).
 - its target is a built-in function or method that the PHP running Rector doesn't have, such as one from an extension that isn't loaded, or has only as a polyfill. The names of a built-in's parameters come from PHP itself, since PHPStan's differ for some, so run Rector with the extensions your code uses.
 - an argument can't be named: a spread (`...$args`), one falling into a variadic parameter, or one beyond the parameters.
 
-Layout is left to your formatter. Reordering named arguments into parameter order changes the order they're evaluated in, as Rector's `SortCallLikeNamedArgsRector` does.
+Layout is left to your formatter, and a formatter that decides it must run before this rule, whose answer depends on it. [php-cs-fixer-make-calls-single-or-multi-line](https://github.com/ianflanagan1/php-cs-fixer-make-calls-single-or-multi-line) measures a line without the names this rule may add or remove, so running that, this rule and then that again settles both.
+
+Naming a call ties it to the parameter's name: a call through an interface fails if the class that implements it names the parameter differently. Reordering named arguments into parameter order changes the order they're evaluated in, as Rector's `SortCallLikeNamedArgsRector` does.
 
 It replaces `AddNameToBooleanArgumentRector` and `AddNameToNullArgumentRector` from Rector's `namedArgs` set: skip those, since running after this rule they'd leave calls half-named until the next run. Skip `RemoveNullNamedArgOnNullDefaultParamRector` too, which removes the nulls this rule names.
 

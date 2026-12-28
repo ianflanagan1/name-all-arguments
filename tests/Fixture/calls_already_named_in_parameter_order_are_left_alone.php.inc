@@ -15,7 +15,6 @@ final class Daikon
 function run(Daikon $daikon, $a, $item, array $values)
 {
     negi(a: $a, value: true);
-    negi(a: $a, value: $a);
     $daikon->put(item: $item, count: 1);
     Daikon::make(item: $item, count: 1);
     new Daikon(size: 1, label: null);

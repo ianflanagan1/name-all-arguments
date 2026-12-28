@@ -1,6 +1,6 @@
 # rector-name-all-arguments
 
-A Rector rule, published as a Composer package, that names every argument of a call when any argument is named or is a bare literal. The PHP preset requires it from GitHub (`dev-main`), so a change to its behaviour reaches every project on the preset.
+A Rector rule, published as a Composer package, that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call. The PHP preset requires it from GitHub (`dev-main`), so a change to its behaviour reaches every project on the preset.
 
 ## Checks
 

@@ -18,7 +18,7 @@ namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
 
 function run(string $name, string $value, array $values)
 {
-    max(value: []);
+    max([]);
     array_rand(array: $values, num: 2);
     setcookie(name: $name, value: $value, expires_or_options: 0);
     strtr(string: $value, from: []);
