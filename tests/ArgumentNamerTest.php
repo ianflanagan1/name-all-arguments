@@ -14,7 +14,7 @@ final class ArgumentNamerTest extends TestCase
 {
     public function test_arguments_without_a_name_or_a_bare_literal_are_left_alone(): void
     {
-        $this->assertNull(new ArgumentNamer()->name(
+        $this->assertNull((new ArgumentNamer())->name(
             parameters: [self::parameter('a'), self::parameter('b')],
             arguments: [self::expression(), self::expression()],
         ));
@@ -24,7 +24,7 @@ final class ArgumentNamerTest extends TestCase
     {
         $this->assertEquals(
             [new NamedArgument(position: 0, name: 'a'), new NamedArgument(position: 1, name: 'flag')],
-            new ArgumentNamer()->name(
+            (new ArgumentNamer())->name(
                 parameters: [self::parameter('a'), self::parameter('flag')],
                 arguments: [self::expression(), self::literal()],
             ),
@@ -35,7 +35,7 @@ final class ArgumentNamerTest extends TestCase
     {
         $this->assertEquals(
             [new NamedArgument(position: 0, name: 'a'), new NamedArgument(position: 1, name: 'b')],
-            new ArgumentNamer()->name(
+            (new ArgumentNamer())->name(
                 parameters: [self::parameter('a'), self::parameter('b')],
                 arguments: [self::expression(), self::named('b')],
             ),
@@ -46,7 +46,7 @@ final class ArgumentNamerTest extends TestCase
     {
         $this->assertEquals(
             [new NamedArgument(position: 0, name: 'a'), new NamedArgument(position: 1, name: 'b')],
-            new ArgumentNamer()->name(
+            (new ArgumentNamer())->name(
                 parameters: [self::parameter('a'), self::parameter('b')],
                 arguments: [self::named('a'), self::named('b')],
             ),
@@ -61,7 +61,7 @@ final class ArgumentNamerTest extends TestCase
                 new NamedArgument(position: 2, name: 'b'),
                 new NamedArgument(position: 1, name: 'c'),
             ],
-            new ArgumentNamer()->name(
+            (new ArgumentNamer())->name(
                 parameters: [self::parameter('a'), self::parameter('b'), self::parameter('c')],
                 arguments: [self::expression(), self::named('c'), self::named('b')],
             ),
@@ -72,7 +72,7 @@ final class ArgumentNamerTest extends TestCase
     {
         $this->assertEquals(
             [new NamedArgument(position: 0, name: 'a'), new NamedArgument(position: 1, name: 'c')],
-            new ArgumentNamer()->name(
+            (new ArgumentNamer())->name(
                 parameters: [self::parameter('a'), self::parameter('b'), self::parameter('c'), self::parameter('d')],
                 arguments: [self::expression(), self::named('c')],
             ),
@@ -83,7 +83,7 @@ final class ArgumentNamerTest extends TestCase
     {
         $this->assertEquals(
             [new NamedArgument(position: 0, name: 'flag')],
-            new ArgumentNamer()->name(
+            (new ArgumentNamer())->name(
                 parameters: [self::parameter('flag'), self::variadic('rest')],
                 arguments: [self::literal()],
             ),
@@ -92,7 +92,7 @@ final class ArgumentNamerTest extends TestCase
 
     public function test_a_spread_argument_leaves_the_call_alone(): void
     {
-        $this->assertNull(new ArgumentNamer()->name(
+        $this->assertNull((new ArgumentNamer())->name(
             parameters: [self::parameter('flag'), self::parameter('b')],
             arguments: [self::literal(), self::spread()],
         ));
@@ -100,7 +100,7 @@ final class ArgumentNamerTest extends TestCase
 
     public function test_a_positional_argument_falling_into_a_variadic_parameter_leaves_the_call_alone(): void
     {
-        $this->assertNull(new ArgumentNamer()->name(
+        $this->assertNull((new ArgumentNamer())->name(
             parameters: [self::parameter('flag'), self::variadic('rest')],
             arguments: [self::literal(), self::expression()],
         ));
@@ -108,7 +108,7 @@ final class ArgumentNamerTest extends TestCase
 
     public function test_a_named_argument_matching_no_parameter_leaves_the_call_alone(): void
     {
-        $this->assertNull(new ArgumentNamer()->name(
+        $this->assertNull((new ArgumentNamer())->name(
             parameters: [self::parameter('flag'), self::variadic('rest')],
             arguments: [self::literal(), self::named('extra')],
         ));
@@ -116,7 +116,7 @@ final class ArgumentNamerTest extends TestCase
 
     public function test_a_named_argument_naming_a_variadic_parameter_leaves_the_call_alone(): void
     {
-        $this->assertNull(new ArgumentNamer()->name(
+        $this->assertNull((new ArgumentNamer())->name(
             parameters: [self::parameter('flag'), self::variadic('rest')],
             arguments: [self::literal(), self::named('rest')],
         ));
@@ -124,7 +124,7 @@ final class ArgumentNamerTest extends TestCase
 
     public function test_an_argument_beyond_the_parameters_leaves_the_call_alone(): void
     {
-        $this->assertNull(new ArgumentNamer()->name(
+        $this->assertNull((new ArgumentNamer())->name(
             parameters: [self::parameter('flag')],
             arguments: [self::literal(), self::expression()],
         ));
@@ -132,7 +132,7 @@ final class ArgumentNamerTest extends TestCase
 
     public function test_an_argument_naming_a_parameter_already_given_leaves_the_call_alone(): void
     {
-        $this->assertNull(new ArgumentNamer()->name(
+        $this->assertNull((new ArgumentNamer())->name(
             parameters: [self::parameter('a'), self::parameter('b')],
             arguments: [self::expression(), self::named('a')],
         ));
