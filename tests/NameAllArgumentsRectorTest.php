@@ -28,14 +28,15 @@ final class NameAllArgumentsRectorTest extends AbstractRectorTestCase
     #[DataProvider('fixtures')]
     public function test_the_rule_turns_each_fixture_into_its_expected_code(string $fixture): void
     {
-        $this->doTestFile($fixture);
+        $this->doTestCode(basename($fixture), (string) file_get_contents($fixture));
     }
 
     public function test_a_call_to_a_built_in_function_that_only_a_polyfill_provides_is_left_alone(): void
     {
         require_once __DIR__ . '/Polyfill/yaz_ccl_conf.php';
 
-        $this->doTestFile(__DIR__ . '/Polyfill/a_polyfilled_function_is_left_alone.php.inc');
+        $fixture = __DIR__ . '/Polyfill/a_polyfilled_function_is_left_alone.php.inc';
+        $this->doTestCode(basename($fixture), (string) file_get_contents($fixture));
     }
 
     public function test_the_rules_code_samples_show_what_it_does(): void
@@ -44,14 +45,7 @@ final class NameAllArgumentsRectorTest extends AbstractRectorTestCase
         $this->assertNotEmpty($codeSamples);
 
         foreach ($codeSamples as $codeSample) {
-            $fixture = sys_get_temp_dir() . '/' . uniqid('code-sample-', true) . '.php.inc';
-            file_put_contents($fixture, "<?php\n\n{$codeSample->getBadCode()}\n\n?>\n-----\n<?php\n\n{$codeSample->getGoodCode()}\n\n?>\n");
-
-            try {
-                $this->doTestFile($fixture);
-            } finally {
-                unlink($fixture);
-            }
+            $this->doTestCode('code-sample.php.inc', "<?php\n\n{$codeSample->getBadCode()}\n\n?>\n-----\n<?php\n\n{$codeSample->getGoodCode()}\n\n?>\n");
         }
     }
 
@@ -59,5 +53,25 @@ final class NameAllArgumentsRectorTest extends AbstractRectorTestCase
     public function provideConfigFilePath(): string
     {
         return __DIR__ . '/config/configured_rule.php';
+    }
+
+    /**
+     * Tests the fixture's code in a directory of its own. Rector writes the code it changes beside
+     * the fixture, and locks the directory against other runs, but Infection's stream wrapper makes
+     * every lock a shared one: in one directory, the mutants it runs at once would delete each
+     * other's files, and count as killed by the error.
+     */
+    private function doTestCode(string $name, string $code): void
+    {
+        $directory = sys_get_temp_dir() . '/' . uniqid('rector-fixture-', true);
+        mkdir($directory);
+        file_put_contents("{$directory}/{$name}", $code);
+
+        try {
+            $this->doTestFile("{$directory}/{$name}");
+        } finally {
+            array_map(unlink(...), glob("{$directory}/*") ?: []);
+            rmdir($directory);
+        }
     }
 }
