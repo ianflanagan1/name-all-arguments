@@ -55,7 +55,7 @@ It leaves a call as it is when:
 - its target is a built-in function or method that the PHP running Rector doesn't have, such as one from an extension that isn't loaded, or has only as a polyfill. The names of a built-in's parameters come from PHP itself, since PHPStan's differ for some, so run Rector with the extensions your code uses.
 - an argument can't be named: a spread (`...$args`), one falling into a variadic parameter, or one beyond the parameters.
 
-Layout is left to your formatter, and a formatter that decides it must run before this rule, whose answer depends on it. [php-cs-fixer-make-calls-single-or-multi-line](https://github.com/ianflanagan1/php-cs-fixer-make-calls-single-or-multi-line) measures a line without the names this rule may add or remove, so running that, this rule and then that again settles both.
+Layout is left to your formatter, and a formatter that decides it must run before this rule, whose answer depends on it. [php-cs-fixer-put-call-arguments-all-on-one-line-or-each-on-its-own](https://github.com/ianflanagan1/php-cs-fixer-put-call-arguments-all-on-one-line-or-each-on-its-own) measures a line without the names this rule may add or remove, so running that, this rule and then that again settles both.
 
 Naming a call ties it to the parameter's name: a call through an interface fails if the class that implements it names the parameter differently. Reordering named arguments into parameter order changes the order they're evaluated in, as Rector's `SortCallLikeNamedArgsRector` does.
 
