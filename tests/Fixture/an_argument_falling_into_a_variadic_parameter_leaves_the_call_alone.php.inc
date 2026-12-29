@@ -2,12 +2,12 @@
 
 namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
-function ponzu($flag, ...$rest) {}
+function gyoza($flag, ...$rest) {}
 
 function run($a, $b)
 {
-    ponzu(true, $a, $b);
-    ponzu(true, extra: $a);
+    gyoza(true, $a, $b);
+    gyoza(true, extra: $a);
 }
 
 ?>
