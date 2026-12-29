@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests;
 
-use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector;
 use Iterator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,7 +15,7 @@ use Rector\Testing\PHPUnit\AbstractRectorTestCase;
  * before the rule, then a ----- line and the code the rule should produce; one without a -----
  * line holds code the rule must leave unchanged.
  */
-final class NameAllArgumentsRectorTest extends AbstractRectorTestCase
+final class MakeArgumentsAllNamedOrAllPositionalInParameterOrderRectorTest extends AbstractRectorTestCase
 {
     /**
      * @return Iterator<array-key, array{string}>
@@ -41,7 +41,7 @@ final class NameAllArgumentsRectorTest extends AbstractRectorTestCase
 
     public function test_the_rules_code_samples_show_what_it_does(): void
     {
-        $codeSamples = $this->make(NameAllArgumentsRector::class)->getRuleDefinition()->getCodeSamples();
+        $codeSamples = $this->make(MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector::class)->getRuleDefinition()->getCodeSamples();
         $this->assertNotEmpty($codeSamples);
 
         foreach ($codeSamples as $codeSample) {

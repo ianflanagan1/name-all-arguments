@@ -1,6 +1,6 @@
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 function run(\PDO $pdo, \PDOStatement $statement, string $query, string $class)
 {
@@ -14,7 +14,7 @@ function run(\PDO $pdo, \PDOStatement $statement, string $query, string $class)
 -----
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 function run(\PDO $pdo, \PDOStatement $statement, string $query, string $class)
 {

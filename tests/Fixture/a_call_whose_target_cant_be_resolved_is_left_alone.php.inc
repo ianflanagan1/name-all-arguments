@@ -1,6 +1,6 @@
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 function run($unknown, $callable, $box, string $method, string $class, $item)
 {

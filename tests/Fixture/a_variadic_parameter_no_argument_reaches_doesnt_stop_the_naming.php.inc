@@ -1,6 +1,6 @@
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 function anago($a, $flag = false, ...$rest) {}
 
@@ -13,7 +13,7 @@ function run($a)
 -----
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 function anago($a, $flag = false, ...$rest) {}
 

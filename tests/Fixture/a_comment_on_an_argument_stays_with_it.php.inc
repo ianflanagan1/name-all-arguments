@@ -1,6 +1,6 @@
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 function mirugai($a, $flag) {}
 
@@ -17,7 +17,7 @@ function run($a)
 -----
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 function mirugai($a, $flag) {}
 

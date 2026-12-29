@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace IanFlanagan\RectorRules\NameAllArguments;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder;
 
 /**
  * Decides whether a call names all its arguments or none, and puts them in parameter order.

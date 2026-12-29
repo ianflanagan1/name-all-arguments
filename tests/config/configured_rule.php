@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector;
 use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
-    ->withRules([NameAllArgumentsRector::class]);
+    ->withRules([MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector::class]);

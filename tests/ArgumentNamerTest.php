@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests;
 
-use IanFlanagan\RectorRules\NameAllArguments\Argument;
-use IanFlanagan\RectorRules\NameAllArguments\ArgumentNamer;
-use IanFlanagan\RectorRules\NameAllArguments\Parameter;
-use IanFlanagan\RectorRules\NameAllArguments\PlacedArgument;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Argument;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\ArgumentNamer;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Parameter;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\PlacedArgument;
 use PHPUnit\Framework\TestCase;
 
 final class ArgumentNamerTest extends TestCase

@@ -1,6 +1,6 @@
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 final class Sazae
 {
@@ -16,7 +16,7 @@ function run(int $size)
 -----
 <?php
 
-namespace IanFlanagan\RectorRules\NameAllArguments\Tests\Fixture;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\Tests\Fixture;
 
 final class Sazae
 {

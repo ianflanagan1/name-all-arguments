@@ -1,20 +1,20 @@
-# rector-name-all-arguments
+# rector-make-arguments-all-named-or-all-positional-in-parameter-order
 
-A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call.
+A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call, and puts them in parameter order.
 
 ## Installation
 
 ```sh
-composer require --dev ianflanagan1/rector-name-all-arguments
+composer require --dev ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order
 ```
 
 Then add the rule to your `rector.php`:
 
 ```php
-use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector;
 
 return RectorConfig::configure()
-    ->withRules([NameAllArgumentsRector::class]);
+    ->withRules([MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector::class]);
 ```
 
 Requires PHP 8.3+ and Rector 2.8+.
@@ -62,7 +62,7 @@ Naming a call ties it to the parameter's name: a call through an interface fails
 It replaces `AddNameToBooleanArgumentRector` and `AddNameToNullArgumentRector` from Rector's `namedArgs` set: skip those, since running after this rule they'd leave calls half-named until the next run. Skip `RemoveNullNamedArgOnNullDefaultParamRector` too, which removes the nulls this rule names.
 
 
-To leave a file alone, skip the rule for it in `rector.php`: `->withSkip([NameAllArgumentsRector::class => ['path/to/File.php']])`.
+To leave a file alone, skip the rule for it in `rector.php`: `->withSkip([MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector::class => ['path/to/File.php']])`.
 
 ## Development
 

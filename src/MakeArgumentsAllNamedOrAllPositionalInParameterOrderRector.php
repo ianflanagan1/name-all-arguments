@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace IanFlanagan\RectorRules\NameAllArguments;
+namespace IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder;
 
 use Override;
 use PhpParser\Node;
@@ -41,7 +41,7 @@ use ReflectionMethod;
  * (@no-named-arguments), is built in but missing from the PHP running Rector, or has an argument
  * that can't be named: a spread, or one falling into a variadic parameter.
  */
-final class NameAllArgumentsRector extends AbstractRector implements DocumentedRuleInterface
+final class MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector extends AbstractRector implements DocumentedRuleInterface
 {
     /**
      * Internal functions that reflection says accept named arguments, but that reject them at
@@ -58,7 +58,7 @@ final class NameAllArgumentsRector extends AbstractRector implements DocumentedR
     #[Override]
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Name every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call', [
+        return new RuleDefinition('Name every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call, and put them in parameter order', [
             new CodeSample(
                 <<<'CODE_SAMPLE'
                     function save(array $values, bool $overwrite) {}

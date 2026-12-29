@@ -1,6 +1,6 @@
 {
-    "name": "ianflanagan1/rector-name-all-arguments",
-    "description": "A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call.",
+    "name": "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order",
+    "description": "A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call, and puts them in parameter order.",
     "type": "rector-extension",
     "license": "MIT",
     "keywords": ["rector", "rector-extension", "rector-rule", "refactoring"],
@@ -21,12 +21,12 @@
     },
     "autoload": {
         "psr-4": {
-            "IanFlanagan\\RectorRules\\NameAllArguments\\": "src/"
+            "IanFlanagan\\RectorRules\\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "IanFlanagan\\RectorRules\\NameAllArguments\\Tests\\": "tests/"
+            "IanFlanagan\\RectorRules\\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\\Tests\\": "tests/"
         }
     },
     "config": {
