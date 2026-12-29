@@ -21,7 +21,7 @@ Requires PHP 8.3+ and Rector 2.8+.
 
 ## What it changes
 
-It names all the arguments of a function call, method call, static call or `new`, or none, whatever names the author wrote, and puts them in parameter order. It names them when any of these holds:
+It names all the arguments of a function, method, static or closure call or a `new`, or none, whatever names the author wrote, and puts them in parameter order. It names them when any of these holds:
 
 1. PHP needs the names, because the call leaves out a parameter before the last one it gives.
 2. It has two or more arguments and one is a bare literal: `true`, `false`, `null`, an int or float (negative ones included), `''` or `[]`.
@@ -46,11 +46,24 @@ function save(array $values, bool $overwrite, ?string $note = null) {}
 +trim($name);
 ```
 
+It names a call of a closure in a variable or property too, after:
+
+- the closure itself, when the variable is only ever assigned that one, written as a `function` or `fn`:
+
+  ```php
+  $total = static fn (int $price, int $quantity): int => $price * $quantity;
+  $total(5, 3);                    // before
+  $total(price: 5, quantity: 3);   // after
+  ```
+
+- the type that a parameter of a function or method, or a property, declares, when it names all its parameters, such as `Closure(int $price, int $quantity): int`. PHP looks the names up in the closure that runs, and PHPStan doesn't check that they match the type's, so run [phpstan-no-renamed-parameters-on-closures](https://github.com/ianflanagan1/phpstan-no-renamed-parameters-on-closures), which does, beside this rule.
+
 Parameters left to their default stay omitted: `kaki($a, c: true)` becomes `kaki(a: $a, c: true)`.
 
 It leaves a call as it is when:
 
-- its target can't be resolved: a dynamic method name, a callable, a receiver of unknown type or a nullsafe call.
+- its target can't be resolved: a dynamic method name, a receiver of unknown type or a nullsafe call.
+- it calls a value that may be one of several closures, or whose type leaves out a parameter's name: a variable that is assigned twice, shared by reference or set by anything but a closure, or a type such as `Closure(int, int): int`.
 - its target is marked `@no-named-arguments`, as PHPUnit's assertions are, or rejects named arguments at runtime (`session_set_save_handler`).
 - its target is a built-in function or method that the PHP running Rector doesn't have, such as one from an extension that isn't loaded, or has only as a polyfill. The names of a built-in's parameters come from PHP itself, since PHPStan's differ for some, so run Rector with the extensions your code uses.
 - an argument can't be named: a spread (`...$args`), one falling into a variadic parameter, or one beyond the parameters.

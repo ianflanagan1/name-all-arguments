@@ -13,14 +13,23 @@ use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\UnaryMinus;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Float_;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
+use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ExtendedMethodReflection;
 use PHPStan\Reflection\FunctionReflection;
+use PHPStan\Type\ClosureType;
+use PHPStan\Type\Generic\TemplateType;
+use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
 use Rector\NodeTypeResolver\PHPStan\ParametersAcceptorSelectorVariantsWrapper;
 use Rector\PHPStan\ScopeFetcher;
 use Rector\Rector\AbstractRector;
@@ -32,10 +41,14 @@ use ReflectionFunction;
 use ReflectionMethod;
 
 /**
- * Names every argument of a function call, method call, static call or `new`, or none, whatever the
+ * Names every argument of a function, method, static or closure call or a `new`, or none, whatever the
  * author wrote, and puts them in parameter order. ArgumentNamer decides which, from whether one is a
  * bare literal (true, false, null, a number, '' or []) and whether the call is multi-line; this rule
  * only reads and writes the AST.
+ *
+ * A call of a variable or property is named after the closure it holds, or after the type it
+ * declares. PHP looks the names up in the closure that runs, so the second needs
+ * phpstan-no-renamed-parameters-on-closures, which holds each closure to the type's names.
  *
  * Leaves a call alone when its target can't be resolved, doesn't accept named arguments
  * (@no-named-arguments), is built in but missing from the PHP running Rector, or has an argument
@@ -93,17 +106,9 @@ final class MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector extends A
             return null;
         }
 
-        $reflection = $this->reflectionResolver->resolveFunctionLikeReflectionFromCall($node);
-        if (! $reflection instanceof FunctionReflection && ! $reflection instanceof ExtendedMethodReflection) {
-            return null;
-        }
-
-        if (! $reflection->acceptsNamedArguments()->yes()
-            || in_array($reflection->getName(), self::NO_NAMED_ARGUMENTS_FUNCTIONS, true)) {
-            return null;
-        }
-
-        $parameters = self::parameters($reflection, $node);
+        $parameters = $node instanceof FuncCall && $node->name instanceof Expr
+            ? $this->closureParameters($node->name, ScopeFetcher::fetch($node))
+            : $this->declaredParameters($node);
         if ($parameters === null) {
             return null;
         }
@@ -143,6 +148,72 @@ final class MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector extends A
         $node->args = $placedArgs;
 
         return $node;
+    }
+
+    /**
+     * The parameters of the function or method the call names, or null when it can't be resolved or
+     * takes no named arguments
+     *
+     * @return ?list<Parameter>
+     */
+    private function declaredParameters(FuncCall|MethodCall|StaticCall|New_ $node): ?array
+    {
+        $reflection = $this->reflectionResolver->resolveFunctionLikeReflectionFromCall($node);
+        if (! $reflection instanceof FunctionReflection && ! $reflection instanceof ExtendedMethodReflection) {
+            return null;
+        }
+
+        if (! $reflection->acceptsNamedArguments()->yes()
+            || in_array($reflection->getName(), self::NO_NAMED_ARGUMENTS_FUNCTIONS, true)) {
+            return null;
+        }
+
+        return self::parameters($reflection, $node);
+    }
+
+    /**
+     * The parameters of the closure a variable or property holds, or null when nothing fixes their
+     * names: the closure itself does, where the variable is only ever assigned that one, and so
+     * does the type a parameter or property declares, where it names them all.
+     *
+     * @return ?list<Parameter>
+     */
+    private function closureParameters(Expr $callee, Scope $scope): ?array
+    {
+        $declared = null;
+        if ($callee instanceof Variable) {
+            $declared = CalledClosure::hasKnownNames($callee, $this->getFile()->getNewStmts()) ? $scope->getType($callee) : null;
+        } elseif ($callee instanceof PropertyFetch && $callee->name instanceof Identifier) {
+            $declared = $scope->getInstancePropertyReflection($scope->getType($callee->var), $callee->name->toString())?->getReadableType();
+        } elseif ($callee instanceof StaticPropertyFetch && $callee->class instanceof Name && $callee->name instanceof Identifier) {
+            $declared = $scope->getStaticPropertyReflection($scope->resolveTypeByName($callee->class), $callee->name->toString())?->getReadableType();
+        }
+
+        return $declared === null ? null : self::parametersNamedBy(TypeCombinator::removeNull($declared));
+    }
+
+    /**
+     * The parameters of a closure type, or null when it is another type or leaves out a name. A
+     * template type is left alone: it stands for the closure's own type, whatever its names.
+     *
+     * @return ?list<Parameter>
+     */
+    private static function parametersNamedBy(Type $type): ?array
+    {
+        if (! $type instanceof ClosureType || $type instanceof TemplateType) {
+            return null;
+        }
+
+        $parameters = [];
+        foreach ($type->getParameters() as $parameter) {
+            if ($parameter->getName() === '') {
+                return null;
+            }
+
+            $parameters[] = new Parameter(name: $parameter->getName(), isVariadic: $parameter->isVariadic());
+        }
+
+        return $parameters;
     }
 
     /**
