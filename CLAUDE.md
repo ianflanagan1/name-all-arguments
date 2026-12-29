@@ -19,9 +19,9 @@ Run each as `devbox run -- task <name>`:
 | `test:unit` | `vendor/bin/phpunit` |
 | `test:mutation` | `vendor/bin/infection` with CI's flags, with `infection.json5`: fails unless every mutant is killed. pcov, its coverage driver, comes from `devbox.json` |
 | `test:all` (alias `test`) | `test:unit`, then `test:mutation` |
-| `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, then `git add -A`; the hook and `task agent:land` run it |
+| `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, then `git add -A`; the hook and `task pool:land` run it |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`; for CI |
 
-Parallel agent sessions each work in a slot of the agent worktree pool (`task agent:start`; see `~/projects/go/agent-worktrees/README.md`), configured by `.config/agent-worktrees.toml`. A slot is at `~/agent-worktrees/php/rector-rules/make-arguments-all-named-or-all-positional-in-parameter-order/slot-NN`, so a path to anything outside the repository must not be relative.
+Parallel agent sessions each work in a slot of the worktree pool (`task pool:start`; see `~/projects/go/pool-worktrees/README.md`), configured by `.config/pool-worktrees.toml`. A slot is at `~/pool-worktrees/php/rector-rules/make-arguments-all-named-or-all-positional-in-parameter-order/slot-NN`, so a path to anything outside the repository must not be relative.
 
-@~/projects/go/agent-worktrees/AGENT.md
+@~/projects/go/pool-worktrees/AGENT.md
