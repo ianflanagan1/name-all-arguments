@@ -58,7 +58,7 @@ tasks:
   analyze:
     desc: Run PHPStan, as phpstan.neon configures it
     cmds:
-      - vendor/bin/phpstan analyse --no-progress
+      - vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
   test:unit:
     desc: Run the PHPUnit tests
