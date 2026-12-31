@@ -1,29 +1,30 @@
 # The worktree pool's settings for this repository:
 # see ~/projects/go/pool-worktrees/README.md.
 
-# The gitignored paths a pool worktree keeps when it is taken again; every other
-# is deleted. setup brings vendor up to date, and PHP-CS-Fixer and PHPStan check
-# their caches against the code.
-keep = [".devbox", "vendor", ".php-cs-fixer.cache", ".phpstan.cache"]
+# The gitignored paths a pool worktree keeps when it is taken again; every
+# other is deleted. Every acquire brings vendor up to date, and PHP-CS-Fixer
+# and PHPStan check their caches against the code.
+keep-on-reuse = [".devbox", "vendor", ".php-cs-fixer.cache", ".phpstan.cache"]
 
-# The gitignored folders cloned into a new pool worktree, from the worktree it
-# works for.
-clone = ["vendor"]
+# The gitignored folders copied into a new pool worktree from its target, the
+# worktree it works for.
+copy-from-target-when-new = ["vendor"]
 
 # composer.lock is gitignored, since this is a library, so a pool worktree
-# gets the main worktree's copy, beside the vendor/ the pool clones on a new
+# gets the main worktree's copy, beside the vendor/ the pool copies into a new
 # pool worktree.
-copy = ["composer.lock"]
+copy-from-main = ["composer.lock"]
 
-# The lockfiles whose change makes a land run setup and dependencies, below.
+# The lockfiles whose change makes a land run both install commands below.
 # composer.lock isn't one, since git ignores it.
 lockfiles = ["devbox.lock"]
 
-# What the pool runs here, and when; the tasks say what each does. land-verify
-# must pass before task pool:land fast-forwards the branch. setup runs in a
-# pool worktree on every acquire, and dependencies in the worktree landed on; a
-# land runs both when it changes one of lockfiles.
+# What the pool runs here, and when; the tasks say what each does.
+# land-verify-command must pass before task pool:land fast-forwards the
+# branch. install-dependencies-in-pool-worktree-command runs on every acquire,
+# and a land runs both it and install-dependencies-in-target-command, which
+# runs in the worktree landed on, when it changes one of lockfiles.
 [commands]
-land-verify = ["devbox", "run", "--", "task", "pre-commit"]
-setup = ["devbox", "run", "--", "task", "setup:pool-worktree"]
-dependencies = ["devbox", "run", "--", "task", "setup:dependencies"]
+land-verify-command = ["devbox", "run", "--", "task", "pre-commit"]
+install-dependencies-in-pool-worktree-command = ["devbox", "run", "--", "task", "setup:pool-worktree"]
+install-dependencies-in-target-command = ["devbox", "run", "--", "task", "setup:dependencies"]
