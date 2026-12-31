@@ -1,6 +1,15 @@
 # The worktree pool's settings for this repository:
 # see ~/projects/go/pool-worktrees/README.md.
 
+# The gitignored paths a pool worktree keeps when it is taken again; every other
+# is deleted. setup brings vendor up to date, and PHP-CS-Fixer and PHPStan check
+# their caches against the code.
+keep = [".devbox", "vendor", ".php-cs-fixer.cache", ".phpstan.cache"]
+
+# The gitignored folders cloned into a new pool worktree, from the worktree it
+# works for.
+clone = ["vendor"]
+
 # composer.lock is gitignored, since this is a library, so a pool worktree
 # gets the main worktree's copy, beside the vendor/ the pool clones on a new
 # pool worktree.
