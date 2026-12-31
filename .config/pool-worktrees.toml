@@ -1,34 +1,17 @@
-# The worktree pool's settings for this repository:
-# see ~/projects/go/pool-worktrees/README.md.
+# See ~/projects/go/pool-worktrees/README.md.
+# Each key acts on the pool worktree unless it names the target.
 
-# The gitignored paths a pool worktree keeps when it is taken again; every
-# other is deleted. Every acquire brings vendor up to date, and PHP-CS-Fixer
-# and PHPStan check their caches against the code.
-keep-on-reuse = [".devbox", "vendor", ".php-cs-fixer.cache", ".phpstan.cache"]
+# composer.lock is gitignored, since this is a library.
+on-acquire-copy-from-main = ["composer.lock"]
+on-acquire-copy-from-last-landed-pool-worktree = []
 
-# The gitignored folders copied into a new pool worktree from its target, the
-# worktree it works for.
-copy-from-target-when-new = ["vendor"]
+on-create-copy-from-target = ["vendor"]
 
-# composer.lock is gitignored, since this is a library, so a pool worktree
-# gets the main worktree's copy, beside the vendor/ the pool copies into a new
-# pool worktree.
-copy-from-main = ["composer.lock"]
+on-reuse-keep = [".devbox", "vendor", ".php-cs-fixer.cache", ".phpstan.cache"]
 
-# Gitignored cache folders copied from the last pool worktree that landed. There are
-# none.
-copy-cache-from-last-landed-pool-worktree = []
+on-acquire-or-land-install-dependencies-command = ["devbox", "run", "--", "task", "setup:pool-worktree"]
 
-# The lockfiles whose change makes a land run both install commands below.
-# composer.lock isn't one, since git ignores it.
-lockfiles = ["devbox.lock"]
-
-# What the pool runs here, and when; the tasks say what each does.
-# land-verify-command must pass before task pool:land fast-forwards the
-# branch. install-dependencies-in-pool-worktree-command runs on every acquire,
-# and a land runs both it and install-dependencies-in-target-command, which
-# runs in the worktree landed on, when it changes one of lockfiles.
-[commands]
-land-verify-command = ["devbox", "run", "--", "task", "pre-commit"]
-install-dependencies-in-pool-worktree-command = ["devbox", "run", "--", "task", "setup:pool-worktree"]
-install-dependencies-in-target-command = ["devbox", "run", "--", "task", "setup:dependencies"]
+on-land-verify-command = ["devbox", "run", "--", "task", "pre-commit"]
+# composer.lock isn't here, since git ignores it.
+on-land-install-dependencies-if-changed = ["devbox.lock"]
+on-land-install-dependencies-in-target-command = ["devbox", "run", "--", "task", "setup:dependencies"]
