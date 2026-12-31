@@ -15,6 +15,10 @@ copy-from-target-when-new = ["vendor"]
 # pool worktree.
 copy-from-main = ["composer.lock"]
 
+# Gitignored cache folders copied from the last pool worktree that landed. There are
+# none.
+copy-cache-from-last-landed-pool-worktree = []
+
 # The lockfiles whose change makes a land run both install commands below.
 # composer.lock isn't one, since git ignores it.
 lockfiles = ["devbox.lock"]
